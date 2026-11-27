@@ -1,0 +1,238 @@
+
+#include <Servo.h>
+
+// =====================================
+// FIRE FIGHTING ROBOT
+// =====================================
+
+// FLAME SENSOR PINS
+#define FLAME_SENSOR_LEFT A0
+#define FLAME_SENSOR_CENTER A1
+#define FLAME_SENSOR_RIGHT A2
+
+// MOTOR DRIVER PINS
+#define MOTOR_L1 5
+#define MOTOR_L2 6
+#define MOTOR_R1 9
+#define MOTOR_R2 10
+
+// WATER PUMP RELAY
+#define RELAY_PIN 7
+
+// SERVO MOTOR
+#define SERVO_PIN 3
+
+// SERVO OBJECT
+Servo waterServo;
+
+// FLAME DETECTION THRESHOLD
+#define FIRE_DETECTED_THRESHOLD 800
+
+// =====================================
+// SETUP
+// =====================================
+
+void setup() {
+
+  Serial.begin(9600);
+
+  // MOTOR PIN CONFIGURATION
+  pinMode(MOTOR_L1, OUTPUT);
+  pinMode(MOTOR_L2, OUTPUT);
+  pinMode(MOTOR_R1, OUTPUT);
+  pinMode(MOTOR_R2, OUTPUT);
+
+  // RELAY CONFIGURATION
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW);
+
+  // SERVO INITIALIZATION
+  waterServo.attach(SERVO_PIN);
+  waterServo.write(90);
+
+  // FLAME SENSOR CONFIGURATION
+  pinMode(FLAME_SENSOR_LEFT, INPUT);
+  pinMode(FLAME_SENSOR_CENTER, INPUT);
+  pinMode(FLAME_SENSOR_RIGHT, INPUT);
+
+  // STOP MOTORS AT STARTUP
+  stopMotors();
+
+  Serial.println("Fire Fighting Robot Initialized...");
+}
+
+// =====================================
+// MAIN LOOP
+// =====================================
+
+void loop() {
+
+  // READ FLAME SENSOR VALUES
+  int flameLeft = analogRead(FLAME_SENSOR_LEFT);
+  int flameCenter = analogRead(FLAME_SENSOR_CENTER);
+  int flameRight = analogRead(FLAME_SENSOR_RIGHT);
+
+  // DISPLAY SENSOR VALUES
+  Serial.print("Flame Left: ");
+  Serial.print(flameLeft);
+
+  Serial.print(" | Flame Center: ");
+  Serial.print(flameCenter);
+
+  Serial.print(" | Flame Right: ");
+  Serial.println(flameRight);
+
+  // CHECK FOR FIRE AT CENTER
+  if (flameCenter < FIRE_DETECTED_THRESHOLD) {
+
+    Serial.println("Fire Detected at Center!");
+
+    moveForward();
+    delay(300);
+
+    stopMotors();
+
+    activateWaterPump();
+  }
+
+  // CHECK FOR FIRE AT LEFT
+  else if (flameLeft < FIRE_DETECTED_THRESHOLD) {
+
+    Serial.println("Fire Detected at Left!");
+
+    turnLeft();
+
+    activateWaterPump();
+  }
+
+  // CHECK FOR FIRE AT RIGHT
+  else if (flameRight < FIRE_DETECTED_THRESHOLD) {
+
+    Serial.println("Fire Detected at Right!");
+
+    turnRight();
+
+    activateWaterPump();
+  }
+
+  // NO FIRE DETECTED
+  else {
+
+    Serial.println("No Fire Detected.");
+
+    stopMotors();
+
+    deactivateWaterPump();
+  }
+
+  delay(500);
+}
+
+// =====================================
+// MOVE FORWARD
+// =====================================
+
+void moveForward() {
+
+  digitalWrite(MOTOR_L1, HIGH);
+  digitalWrite(MOTOR_L2, LOW);
+
+  digitalWrite(MOTOR_R1, HIGH);
+  digitalWrite(MOTOR_R2, LOW);
+}
+
+// =====================================
+// TURN LEFT
+// =====================================
+
+void turnLeft() {
+
+  digitalWrite(MOTOR_L1, LOW);
+  digitalWrite(MOTOR_L2, HIGH);
+
+  digitalWrite(MOTOR_R1, HIGH);
+  digitalWrite(MOTOR_R2, LOW);
+
+  delay(500);
+
+  stopMotors();
+}
+
+// =====================================
+// TURN RIGHT
+// =====================================
+
+void turnRight() {
+
+  digitalWrite(MOTOR_L1, HIGH);
+  digitalWrite(MOTOR_L2, LOW);
+
+  digitalWrite(MOTOR_R1, LOW);
+  digitalWrite(MOTOR_R2, HIGH);
+
+  delay(500);
+
+  stopMotors();
+}
+
+// =====================================
+// STOP MOTORS
+// =====================================
+
+void stopMotors() {
+
+  digitalWrite(MOTOR_L1, LOW);
+  digitalWrite(MOTOR_L2, LOW);
+
+  digitalWrite(MOTOR_R1, LOW);
+  digitalWrite(MOTOR_R2, LOW);
+}
+
+// =====================================
+// ACTIVATE WATER PUMP AND SERVO
+// =====================================
+
+void activateWaterPump() {
+
+  Serial.println("Activating Water Pump...");
+
+  // STOP ROBOT BEFORE SPRAYING
+  stopMotors();
+
+  // TURN ON WATER PUMP
+  digitalWrite(RELAY_PIN, HIGH);
+
+  // SERVO SWEEP FROM LEFT TO RIGHT
+  for (int pos = 60; pos <= 120; pos += 5) {
+
+    waterServo.write(pos);
+    delay(100);
+  }
+
+  // SERVO SWEEP FROM RIGHT TO LEFT
+  for (int pos = 120; pos >= 60; pos -= 5) {
+
+    waterServo.write(pos);
+    delay(100);
+  }
+
+  // KEEP PUMP ACTIVE FOR 2 SECONDS
+  delay(2000);
+
+  // TURN OFF PUMP
+  deactivateWaterPump();
+}
+
+// =====================================
+// DEACTIVATE WATER PUMP
+// =====================================
+
+void deactivateWaterPump() {
+
+  Serial.println("Deactivating Water Pump...");
+
+  digitalWrite(RELAY_PIN, LOW);
+
+  // RETURN SERVO TO CENTER
+  waterServo.write(90);
+}
