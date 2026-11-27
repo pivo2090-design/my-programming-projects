@@ -1,35 +1,31 @@
 # 🔥 Arduino Fire-Fighting Robot
 
-## Developer
-NSOH PRINCEWILL CHAFI
+**Developer:** NSOH PRINCEWILL CHAFI
 
-## Project Overview
-This is an Arduino-based fire-fighting
-robot developed using an Arduino Uno.
+**Project Status:** Under Development
 
-The robot uses flame sensors to detect
-fire and a water pump as its
-extinguishing mechanism.
+## Project Description
+An Arduino-based fire-fighting robot designed to detect flames using three flame sensors and activate a water pump to help extinguish fire.
 
-## Hardware Components
+## Components
 - Arduino Uno
-- Flame sensors
+- Three flame sensors
+- Motor driver
+- DC motors
 - Water pump
-- [Add other components used]
+- Relay module
+- Servo motor
 
-## How It Works
-1. Flame sensors detect a flame.
-2. The Arduino processes the sensor readings.
-3. The water pump is activated according
-   to the programmed control system.
-
-## Technologies
+## Programming
+- Arduino IDE
 - Arduino programming
-- Embedded systems
-- Robotics
-- Sensor integration
 
-## Developer
-NSOH PRINCEWILL CHAFI
+## Current Progress
+- Arduino code written.
+- Code compiled successfully without errors.
+- Physical robot construction is in progress.
 
-GitHub: https://github.com/pivo2090-design
+## Future Goal
+Complete the hardware assembly, upload the program to the Arduino Uno, and test the robot's movement and fire-detection system safely.
+
+**GitHub:** https://github.com/pivo2090-design
